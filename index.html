@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="sleep.css">
 </head>
 <body>
-<main class="stage" id="stage" aria-label="Sleep Mode">
+<main class="stage is-moon" id="stage" aria-label="Sleep Mode">
   <!-- The window: the WebGL glass (glass.js) draws the view outside, modelled on the Figma
        prototype's rain footage, with the drops on top. This gradient is what shows
        before it draws, or without WebGL. The arc is drawn by the glass as a lens; the Figma raster below is only the no-WebGL fallback. -->
@@ -62,6 +62,9 @@
       </span>
     </button>
   </div>
+
+  <!-- black until the rain has drawn its first frame and the times are filled in; then the scene fades in -->
+  <div class="curtain" aria-hidden="true"></div>
 
   <img class="overlay" id="overlay" src="ref/comp-2x.png" alt="" aria-hidden="true" hidden>
 </main>

@@ -83,12 +83,11 @@ body {
   height: 100%;
   display: block;
   pointer-events: none;
-  opacity: 0;
-  transition: opacity 1.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.has-glass .glass { opacity: 1; }
 /* the glass draws the arc itself, as a lens; the Figma raster is only for the still window */
-.has-glass .arc { display: none; }
+/* the comp's arc as an image: only when WebGL isn't available to draw it */
+.arc { display: none; }
+.no-glass .arc { display: block; }
 
 /* ---------- the arc (Figma raster until step 3) ---------- */
 
@@ -486,6 +485,21 @@ body {
 .sound-toggle[aria-checked="true"] .st-waves { opacity: 1; }
 .sound-toggle[aria-checked="true"] .st-on { opacity: 1; }
 .sound-toggle[aria-checked="true"] .st-off { opacity: 0; }
+
+/* ---------- opening: the scene fades in from black once it's ready ---------- */
+/* until the rain has drawn its first frame and the times are filled in, nothing half-built shows */
+.curtain {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: #000;
+  pointer-events: none;
+  transition: opacity 1.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.is-ready .curtain { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .curtain { transition-duration: 0.4s; }
+}
 
 /* ---------- comp overlay for alignment checks (?overlay) ---------- */
 

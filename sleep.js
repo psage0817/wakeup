@@ -291,8 +291,16 @@
   // the night's arc is the moon (the comp's arc flipped, round side down); window.SLEEP_ARC = 'arc'
   // brings back the comp's original arc, round side up, if it's ever wanted again
   var ARC = window.SLEEP_ARC || 'moon';
-  if (ARC === 'moon') stage.classList.add('is-moon');
-  if (!window.SleepGlass) return;
+  stage.classList.toggle('is-moon', ARC === 'moon');
+
+  // opening: lift the black curtain once the scene is ready (and, whatever happens, within 5 s)
+  var opened = false;
+  function open() { if (opened) return; opened = true; stage.classList.add('is-ready'); }
+  setTimeout(open, 5000);
+  // without WebGL: the still window and the comp's arc image, straight away
+  function still() { stage.classList.remove('has-glass'); stage.classList.add('no-glass'); open(); }
+
+  if (!window.SleepGlass) { still(); return; }
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
 
   // the sunrise footage (the wake comp's, cropped to its framing): only ever drawn by the glass
@@ -312,9 +320,9 @@
     arc: ARC,
     // the night arc's look: 'moon', or 'rainbow' (window.SLEEP_RIM, or ?rim=rainbow) for the lens rainbow
     rim: window.SLEEP_RIM || new URLSearchParams(location.search).get('rim') || undefined,
-    onFail: function () { stage.classList.remove('has-glass'); }
+    onFail: still
   });
-  if (!glass) return;                       // no WebGL: the still window stays
+  if (!glass) { still(); return; }          // no WebGL: the still window stays
   // above the still window and its dimming layer: the glass does its own dimming
   stage.insertBefore(glass.canvas, stage.querySelector('.scrim').nextSibling);
   window.sleepGlass = glass;
@@ -339,6 +347,8 @@
   glass.resize(scale());
   measureCalm();
   stage.classList.add('has-glass');
+  // the first frame is drawn: let it reach the screen, then fade the scene in
+  requestAnimationFrame(function () { requestAnimationFrame(open); });
   addEventListener('resize', function () { glass.resize(scale()); measureCalm(); });
   setInterval(measureCalm, 60000);          // the readout changes width once a minute
 
