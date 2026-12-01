@@ -1,0 +1,21 @@
+# test renders and screenshots
+review/
+# scratch extractions from the Figma PDFs and video (the comps themselves are kept)
+ref/img-*.png
+ref/card-zoom.png
+ref/comp.svg
+ref/moon.d
+ref/video/
+ref/wake/img-*.png
+ref/wake/v*.jpg
+ref/wake/video-frames.jpg
+ref/wake/wake.svg
+# earlier backgrounds, no longer used
+assets/window-placeholder.jpg
+assets/rain-window.mp4
+assets/rain-window.webm
+assets/rain-window-poster.jpg
+# the pages as published to claude.ai (index.html and moon.html are the same pages, standalone)
+preview.html
+preview-moon.html
+.DS_Store

@@ -1,0 +1,510 @@
+/* Sleep Mode — standby screen, landscape.
+   Every coordinate below is in Figma frame units (874 × 402, iPhone 16 Pro landscape)
+   and comes straight from NIGHT_MODE.pdf. The stage is scaled as one piece to fit the
+   screen, so these numbers never change with the viewport. */
+
+:root {
+  --frame-w: 874;
+  --frame-h: 402;
+  --s: 1;                         /* stage scale, set by sleep.js */
+
+  --ink: #fff;
+  --ink-secondary: rgb(255 255 255 / 0.77);   /* "27 minutes left" */
+  --ink-label: rgb(255 255 255 / 0.68);       /* BEDTIME / WAKEUP */
+  --card-fill: rgb(0 0 0 / 0.10);
+
+  /* SF Pro on Apple devices. Inter is only here so non-Apple previews
+     (and the screenshots in this repo) keep SF-like metrics. */
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "SF Pro",
+          Inter, system-ui, sans-serif;
+  /* SF Pro's own line box: ascender 0.952 + descender 0.241 of the em.
+     Matching it lets each text box sit at its Figma top. */
+  --lh: 1.193;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: #000;
+  overflow: hidden;
+}
+
+body {
+  display: grid;
+  place-items: center;
+  font-family: var(--font);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+::selection { background: rgb(255 255 255 / 0.2); color: #fff; }
+
+.stage {
+  position: relative;
+  flex: none;
+  width: calc(var(--frame-w) * 1px);
+  height: calc(var(--frame-h) * 1px);
+  overflow: hidden;
+  background: #05080c;
+  transform: scale(var(--s));
+  transform-origin: 50% 50%;
+  isolation: isolate;
+}
+
+/* ---------- the still window (before the glass draws, or without WebGL) ---------- */
+
+.window {
+  position: absolute;
+  inset: 0;
+  /* the footage's view in three bands: pale facade, bright gap, dark building */
+  background: linear-gradient(90deg, #3b5469 0%, #5c87ab 9%, #5a86aa 40%, #77a8d3 50%, #6f9cc4 59%, #1a2531 66%, #0b1016 80%, #07090d 100%);
+  pointer-events: none;
+}
+
+/* the comp dims the whole window to 41% (a 59% black layer) under the arc and type */
+.scrim {
+  position: absolute;
+  inset: 0;
+  background: rgb(0 0 0 / 0.59);
+  pointer-events: none;
+}
+
+/* the WebGL glass covers the still window and its dimming layer once it has drawn */
+.glass {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.has-glass .glass { opacity: 1; }
+/* the glass draws the arc itself, as a lens; the Figma raster is only for the still window */
+.has-glass .arc { display: none; }
+
+/* ---------- the arc (Figma raster until step 3) ---------- */
+
+.arc {
+  position: absolute;
+  left: 208px;
+  top: 73px;
+  width: 458.5px;
+  height: 224px;
+  pointer-events: none;
+}
+
+/* ---------- type and chrome ---------- */
+
+.drift {
+  position: absolute;
+  inset: 0;
+  transition: transform 6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mode {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+.moon {
+  position: absolute;
+  /* about 84% of the comp's size, kept on the same left edge and vertical centre (y 51) */
+  left: 34px;
+  top: 35.25px;
+  width: 29.4px;
+  height: 31.5px;
+  fill: var(--ink);
+}
+
+.mode-name {
+  position: absolute;
+  left: 74.3px;
+  top: 39.55px;            /* baseline 58.6 */
+  margin: 0;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: var(--lh);
+  white-space: nowrap;
+}
+
+/* the current time, top right: set like the "Sleep Mode" label, on its baseline (58.6),
+   with the same 34px margin from the edge */
+.clock {
+  position: absolute;
+  right: 34px;
+  top: 39.55px;
+  margin: 0;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: var(--lh);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* "You slept for": small and quiet, like the card labels, sitting just above the time */
+.you-slept {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  top: 200.7px;            /* baseline 214, 10px above the top of the figures */
+  margin: 0;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: var(--lh);
+  color: var(--ink-label);
+  white-space: nowrap;
+}
+
+/* centred on the frame's axis (x 437), as in the comp, so the readout
+   stays centred as the minutes change width */
+.slept,
+.left {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  margin: 0;
+  text-align: center;
+  line-height: var(--lh);
+  white-space: nowrap;
+  /* proportional figures, as in the comp: tabular ones pad narrow digits
+     ("1", "3") away from "hr" and "min", and the text only changes once a minute */
+  font-variant-numeric: proportional-nums;
+  /* keep each number with its unit ("3 hr", "5 min") */
+  word-spacing: -0.06em;
+}
+
+.slept {
+  top: 212px;              /* baseline 258 */
+  font-size: 48px;
+  font-weight: 500;
+}
+
+.left {
+  top: 263px;              /* baseline 282 */
+  font-size: 20px;
+  font-weight: 400;
+  color: var(--ink-secondary);
+}
+
+.times {
+  position: absolute;
+  left: 304px;
+  top: 309px;
+  display: flex;
+  gap: 6px;
+  margin: 0;
+}
+
+/* from the Figma inspect panel: 130 wide, 7 padding, column, centred,
+   radius 10, black at 10%. The glass under it is Figma's background blur
+   plus a hairline rim that catches light at opposite corners. */
+.time-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  width: 130px;
+  height: 56px;
+  padding: 7px;
+  border-radius: 10px;
+  background: var(--card-fill);
+  -webkit-backdrop-filter: blur(6px) brightness(0.82);
+  backdrop-filter: blur(6px) brightness(0.82);
+}
+
+.time-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg,
+    rgb(255 255 255 / 0.42) 0%,
+    rgb(255 255 255 / 0.10) 22%,
+    rgb(255 255 255 / 0.06) 50%,
+    rgb(255 255 255 / 0.10) 78%,
+    rgb(255 255 255 / 0.36) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+
+.tc-label,
+.tc-time {
+  margin: 0;
+  line-height: var(--lh);
+  white-space: nowrap;
+}
+
+.tc-label {
+  font-size: 13px;
+  color: var(--ink-label);
+}
+
+/* proportional figures here, as in the comp: these times never tick */
+.tc-time {
+  font-size: 20px;
+}
+
+/* ---------- the Wakeup card is also the way to wake up early ---------- */
+/* a tap turns it to "Wake up now" for a few seconds; a second tap wakes up */
+.wake-button {
+  border: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.35s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.wake-button:active { transform: scale(0.97); }
+.wake-button:focus-visible { outline: 1.5px solid rgb(255 255 255 / 0.7); outline-offset: 3px; }
+.wake-button .tc-label,
+.wake-button .tc-time { transition: opacity 0.3s ease; }
+.wake-now {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 17px;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+.wake-button.is-asking { background: rgb(255 255 255 / 0.14); }
+.wake-button.is-asking .tc-label,
+.wake-button.is-asking .tc-time { opacity: 0; }
+.wake-button.is-asking .wake-now { opacity: 1; }
+
+/* the wake screen's card is the snooze button */
+.wake-card {
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.35s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.wake-card:active { transform: scale(0.97); }
+.wake-card:focus-visible { outline: 1.5px solid rgb(255 255 255 / 0.7); outline-offset: 3px; }
+.wake-card .wake-label,
+.wake-card .wake-at { transition: opacity 0.3s ease; }
+.wake-card.is-asking { background: rgb(255 255 255 / 0.16); }
+.wake-card.is-asking .wake-label,
+.wake-card.is-asking .wake-at { opacity: 0; }
+.wake-card.is-asking .wake-now { opacity: 1; }
+
+/* ---------- waking up: the wake comp's readout and card ---------- */
+/* hidden through the night; during the sunrise the night's readout, cards, header, clock and sound
+   toggle fade out and these fade in (they sit in the same place, so it reads as one change) */
+.wake {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  /* back to sleep: the morning's readout goes first */
+  transition: opacity 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0s, visibility 0s linear 1.2s;
+}
+.is-awake .wake {
+  transition: opacity 2.2s cubic-bezier(0.22, 1, 0.36, 1) 3.6s, visibility 0s linear 3.6s;
+}
+.wake-time,
+.wake-note {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  margin: 0;
+  text-align: center;
+  line-height: var(--lh);
+  white-space: nowrap;
+}
+.wake-time {
+  top: 178.4px;            /* baseline 246 */
+  font-size: 71px;
+  font-weight: 500;
+  word-spacing: -0.04em;
+  font-variant-numeric: proportional-nums;
+}
+.wake-note {
+  top: 255.1px;            /* baseline 276: 8px lower than the comp, for more room under the time */
+  font-size: 22px;
+  color: var(--ink-secondary);
+  word-spacing: -0.04em;
+}
+/* the wake comp's card: wider, rounder (radius 21), label and time centred */
+.wake-card {
+  position: absolute;
+  left: calc(50% - 113.5px);
+  top: 295px;
+  width: 227px;
+  height: 56px;
+  border-radius: 21px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--card-fill);
+  -webkit-backdrop-filter: blur(6px) brightness(0.88);
+  backdrop-filter: blur(6px) brightness(0.88);
+}
+.wake-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, rgb(255 255 255 / 0.5) 0%, rgb(255 255 255 / 0.1) 25%, rgb(255 255 255 / 0.06) 50%, rgb(255 255 255 / 0.1) 75%, rgb(255 255 255 / 0.42) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+.wake-snooze { font-size: 20px; line-height: var(--lh); }
+
+.mode, .clock, .sound-toggle, .you-slept, .slept, .left, .times {
+  /* back to sleep: the night's readout returns once the night has (most of the way) */
+  transition: opacity 2s cubic-bezier(0.22, 1, 0.36, 1) 5s;
+}
+.is-awake .mode, .is-awake .clock, .is-awake .sound-toggle, .is-awake .you-slept,
+.is-awake .slept, .is-awake .left, .is-awake .times {
+  transition: opacity 1.6s cubic-bezier(0.22, 1, 0.36, 1) 0.8s;
+}
+.is-awake .mode,
+.is-awake .clock,
+.is-awake .sound-toggle,
+.is-awake .you-slept,
+.is-awake .slept,
+.is-awake .left,
+.is-awake .times { opacity: 0; pointer-events: none; }
+.is-awake .wake { opacity: 1; visibility: visible; }
+/* the layer itself never takes taps; in the morning its card does */
+.is-awake .wake-card { pointer-events: auto; }
+/* the sound toggle has its own transitions (press, colour), so its fade timing is restated here */
+.stage .sound-toggle {
+  transition: opacity 2s cubic-bezier(0.22, 1, 0.36, 1) 5s, background-color 0.4s cubic-bezier(0.22, 1, 0.36, 1), transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.stage.is-awake .sound-toggle {
+  transition: opacity 1.6s cubic-bezier(0.22, 1, 0.36, 1) 0.8s, background-color 0.4s cubic-bezier(0.22, 1, 0.36, 1), transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* already awake when the page opens: no fades */
+.is-awake.no-transition .wake,
+.is-awake.no-transition .mode, .is-awake.no-transition .clock, .is-awake.no-transition .sound-toggle,
+.is-awake.no-transition .you-slept, .is-awake.no-transition .slept, .is-awake.no-transition .left,
+.is-awake.no-transition .times { transition: none; }
+/* without WebGL the still window becomes the sunrise, with the wake comp's lighter dimming */
+.is-awake .window { background: url(assets/sunrise-poster.jpg) center / cover; transition: background 2s; }
+.is-awake .scrim { background: rgb(0 0 0 / 0.39); }
+
+/* ---------- the rain sound toggle, from the Figma frame ---------- */
+/* A pill (2.47 : 1, as drawn) with a round knob carrying the speaker. In Figma it is greys on a light
+   ground; here the same parts in the screen's glass: the pill is the cards' glass with a slightly
+   brighter rim, the knob a soft light disc, the icon the pill's own tone. Top left, under the
+   "Sleep Mode" label, on the icon's left edge (x 34), 14px below the label. */
+.sound-toggle {
+  --w: 74px;
+  --h: 30px;
+  --pad: 4px;
+  --knob: calc(var(--h) - var(--pad) * 2);
+  position: absolute;
+  left: 34px;
+  top: 76px;
+  width: var(--w);
+  height: var(--h);
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  color: var(--ink);
+  background: rgb(255 255 255 / 0.12);
+  -webkit-backdrop-filter: blur(8px) brightness(0.9);
+  backdrop-filter: blur(8px) brightness(0.9);
+  box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.22);
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.4s cubic-bezier(0.22, 1, 0.36, 1), transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.sound-toggle:active { transform: scale(0.96); }
+.sound-toggle:focus-visible { outline: 1.5px solid rgb(255 255 255 / 0.7); outline-offset: 3px; }
+
+.st-knob {
+  position: absolute;
+  top: var(--pad);
+  left: var(--pad);
+  width: var(--knob);
+  height: var(--knob);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgb(255 255 255 / 0.78);
+  color: rgb(40 48 60 / 0.72);
+  /* Off: the knob rests on the right */
+  transform: translateX(calc(var(--w) - var(--knob) - var(--pad) * 2));
+  transition: transform 0.45s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.st-knob svg { width: 13px; height: 13px; }
+.st-speaker { fill: currentColor; }
+.st-waves {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.st-label {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  font-size: 15.5px;
+  line-height: 1;
+  transition: opacity 0.3s ease;
+}
+/* "Off" sits on the left, beside the knob; "On" on the right */
+.st-off { left: 0; width: calc(var(--w) - var(--knob) - var(--pad)); }
+.st-on { right: 0; width: calc(var(--w) - var(--knob) - var(--pad)); opacity: 0; }
+
+/* On: the knob slides left, the speaker gets its waves, "On" shows on the right */
+.sound-toggle[aria-checked="true"] .st-knob { transform: translateX(0); }
+.sound-toggle[aria-checked="true"] .st-waves { opacity: 1; }
+.sound-toggle[aria-checked="true"] .st-on { opacity: 1; }
+.sound-toggle[aria-checked="true"] .st-off { opacity: 0; }
+
+/* ---------- comp overlay for alignment checks (?overlay) ---------- */
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.5;
+  pointer-events: none;
+  z-index: 10;
+}
+.overlay[data-mode="diff"] { opacity: 1; mix-blend-mode: difference; }
+
+/* ---------- the moon version: the arc flipped, round side down (preview-moon.html) ---------- */
+/* the readout moves up into the moon's middle, away from its bright round edge
+   (baselines 218 and 242, about two thirds and three quarters of the way down the moon) */
+.is-moon .slept { top: 172.3px; }
+.is-moon .left { top: 223px; }
+.is-moon .you-slept { top: 160.7px; }   /* baseline 174 */
+/* without WebGL, the Figma raster flips with it */
+.is-moon .arc { transform: scaleY(-1); }
