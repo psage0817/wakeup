@@ -177,7 +177,7 @@
      audibly repeats or clicks). Played as a looping buffer, so the loop is sample-accurate. If the
      file can't be loaded, the generated rain above stands in. */
   var RAIN_URL = 'assets/rain-loop.wav';
-  var RAIN_LEVEL = 0.35;       // the recording's level (it sits around -27 dBFS before this; 0.35 is about -36 dBFS)
+  var RAIN_LEVEL = 0.22;       // the recording's level (it sits around -27 dBFS before this; 0.22 is about -40 dBFS)
   var rainBytes = null;
   try {
     fetch(RAIN_URL).then(function (r) { return r.ok ? r.arrayBuffer() : null; })
@@ -317,21 +317,25 @@
   }
 
   // the alarm: a bright four-note bell phrase over a morning chord, repeating every 2.6 s and
-  // growing a little louder over the first half minute. It rings until the screen is tapped, or for
+  // growing a little louder over the first quarter minute. It rings until the screen is tapped, or for
   // at most ALARM_MAX seconds. The phrases are queued a moment ahead as it rings, not all at once.
   var ALARM_MAX = 300, ALARM_EVERY = 2.6;
   var alarmTimer = 0, alarmEnd = 0;
   function alarm() {
     if (!ensureCtx()) return;
     stopAlarm(0);
-    var out = ctx.createGain(); out.gain.value = 1; out.connect(ctx.destination);
+    // about 7 dB louder than before, through a limiter so the louder bells never clip
+    var lim = ctx.createDynamicsCompressor();
+    lim.threshold.value = -6; lim.knee.value = 4; lim.ratio.value = 12; lim.attack.value = 0.003; lim.release.value = 0.25;
+    lim.connect(ctx.destination);
+    var out = ctx.createGain(); out.gain.value = 2.2; out.connect(lim);
     alarmOut = out;
     var v = voices(ctx, out), t0 = ctx.currentTime + 0.15, k = 0;
     var phrase = [NOTE.C5, NOTE.E5, NOTE.G5, NOTE.C6];
     pad(ctx, v, t0, [NOTE.C4, NOTE.E4, NOTE.G4], 0.035, 3, 4, 5);
     function queue(until) {
       while (alarmOut === out && t0 + k * ALARM_EVERY < until && k * ALARM_EVERY < ALARM_MAX) {
-        var t = t0 + k * ALARM_EVERY, level = 0.06 + 0.19 * Math.min(1, k / 9);
+        var t = t0 + k * ALARM_EVERY, level = 0.1 + 0.15 * Math.min(1, k / 6);
         phrase.forEach(function (f, i) { bell(ctx, v, t + i * 0.19, f, level * (i === 3 ? 1.1 : 1), 1.6); });
         k++;
       }
