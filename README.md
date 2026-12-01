@@ -18,6 +18,22 @@ python3 -m http.server 8000
 
 Then open http://localhost:8000.
 
+## On a phone
+
+Open the link on the phone and turn it on its side (held upright, it asks you to turn it).
+
+- **iPhone:** in Safari, tap Share → **Add to Home Screen**, then open Sleep Mode from the Home
+  Screen. It runs full screen in landscape with no browser bars, like StandBy. Tap once when it opens
+  (the toggle is a good place) so sound is allowed: then the alarm can ring at 8:30, and it plays
+  even with the silent switch on (iOS 16.4+).
+- **Android (Chrome):** the first tap goes full screen and holds landscape; or use
+  **Add to Home screen** / **Install app** from the menu.
+- **Staying on:** the page asks the browser to keep the screen awake (Screen Wake Lock). If the
+  screen still dims (some iOS versions don't allow it from a Home Screen app), set
+  Settings → Display & Brightness → Auto-Lock to Never while charging.
+- The corner items stay clear of the notch / Dynamic Island, and a page that isn't visible stops
+  drawing to save battery.
+
 ## What it does
 
 **At night**
@@ -67,6 +83,7 @@ Keys: **W** wake up early, **A** wake as the alarm, **S** snooze, **M** rain sou
 | `assets/sunrise.mp4`, `.webm`, `-poster.jpg` | the sunrise footage, cropped to the wake comp's framing and looped |
 | `assets/rain-loop.wav` | the rain recording, rebuilt as a 41 s seamless loop |
 | `assets/arc-figma-temp.png` | the comp's arc, shown only if WebGL isn't available |
+| `manifest.webmanifest`, `icons/` | the Home Screen app: full screen, landscape, its icon |
 | `ref/` | the Figma comps (sleep and wake), for the overlay and for reference |
 
 ## Credits

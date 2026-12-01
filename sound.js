@@ -191,6 +191,8 @@
     if (ctx) { if (ctx.state === 'suspended' && !ctx.startRendering) ctx.resume(); return ctx; }
     var AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
+    // on an iPhone, play through the silent switch, as an alarm clock should (Safari 16.4+)
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* older Safari */ }
     ctx = new AC();
     if (ctx.state === 'suspended') ctx.resume();
     return ctx;

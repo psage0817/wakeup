@@ -2,7 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<!-- added to the Home Screen it opens full screen, in landscape, with no browser bars -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sleep Mode">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark">
 <title>Sleep Mode</title>
@@ -68,6 +76,13 @@
 
   <img class="overlay" id="overlay" src="ref/comp-2x.png" alt="" aria-hidden="true" hidden>
 </main>
+
+<!-- standby runs on its side: held upright, a phone gets this instead -->
+<div class="turn" aria-live="polite">
+  <svg class="turn-icon" viewBox="0 0 48 48" aria-hidden="true"><rect x="16" y="6" width="16" height="30" rx="3.5"/><path d="M10 40c5 4 14 5 21 2M27 38.5l4 3.5-4.4 2.7"/></svg>
+  <p class="turn-title">Turn your phone on its side</p>
+  <p class="turn-note">Sleep Mode runs in landscape, while your phone charges</p>
+</div>
 <script src="glass.js"></script>
 <script src="sound.js"></script>
 <script src="sleep.js"></script>

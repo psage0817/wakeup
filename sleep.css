@@ -29,6 +29,10 @@ html, body {
   height: 100%;
   background: #000;
   overflow: hidden;
+  /* on a phone: no rubber-band scrolling, no pull-to-refresh */
+  overscroll-behavior: none;
+  position: fixed;
+  inset: 0;
 }
 
 body {
@@ -38,6 +42,8 @@ body {
   -webkit-tap-highlight-color: transparent;
   -webkit-user-select: none;
   user-select: none;
+  -webkit-touch-callout: none;          /* no long-press menu on a phone */
+  -webkit-text-size-adjust: 100%;
   touch-action: manipulation;
 }
 
@@ -112,7 +118,8 @@ body {
 
 .mode {
   position: absolute;
-  left: 0;
+  /* clear of the notch or Dynamic Island on a phone held sideways (set by sleep.js) */
+  left: var(--safe-l, 0px);
   top: 0;
 }
 
@@ -141,7 +148,7 @@ body {
    with the same 34px margin from the edge */
 .clock {
   position: absolute;
-  right: 34px;
+  right: calc(34px + var(--safe-r, 0px));
   top: 39.55px;
   margin: 0;
   font-size: 20px;
@@ -422,7 +429,7 @@ body {
   --pad: 4px;
   --knob: calc(var(--h) - var(--pad) * 2);
   position: absolute;
-  left: 34px;
+  left: calc(34px + var(--safe-l, 0px));
   top: 76px;
   width: var(--w);
   height: var(--h);
@@ -501,6 +508,46 @@ body {
 .is-ready .curtain { opacity: 0; }
 @media (prefers-reduced-motion: reduce) {
   .curtain { transition-duration: 0.4s; }
+}
+
+/* ---------- held upright on a phone or tablet: ask to turn it ---------- */
+.turn {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px max(24px, env(safe-area-inset-left)) 24px max(24px, env(safe-area-inset-right));
+  background: radial-gradient(120% 70% at 30% 85%, #1c2a38 0%, #0b1118 60%, #05080c 100%);
+  color: var(--ink);
+  text-align: center;
+}
+.turn-icon {
+  width: 56px;
+  height: 56px;
+  margin-bottom: 6px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.9;
+  animation: turn 3.2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+@keyframes turn {
+  0%, 25% { transform: rotate(0deg); }
+  55%, 100% { transform: rotate(-90deg); }
+}
+.turn-title { margin: 0; font-size: 20px; font-weight: 500; }
+.turn-note { margin: 0; max-width: 260px; font-size: 15px; line-height: 1.4; color: var(--ink-label); }
+@media (orientation: portrait) and (pointer: coarse) {
+  .turn { display: flex; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .turn-icon { animation: none; transform: rotate(-90deg); }
 }
 
 /* ---------- comp overlay for alignment checks (?overlay) ---------- */

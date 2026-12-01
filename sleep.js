@@ -26,12 +26,44 @@
 
   /* ---------- fit the stage to the screen ---------- */
 
+  // the notch / Dynamic Island / rounded corners, read from the browser's safe-area insets
+  var probe = document.createElement('div');
+  probe.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;' +
+    'padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);';
+  document.body.appendChild(probe);
+
   function fit() {
-    var s = Math.min(innerWidth / 874, innerHeight / 402);
-    document.documentElement.style.setProperty('--s', String(s));
+    var W = innerWidth, H = innerHeight;
+    var s = Math.min(W / 874, H / 402);
+    var root = document.documentElement.style;
+    root.setProperty('--s', String(s));
+    // keep the corner items clear of the insets: whatever part of an inset the black margin beside
+    // the stage doesn't already cover, in the stage's own units
+    var cs = getComputedStyle(probe), gap = (W - 874 * s) / 2;
+    var l = Math.max(0, (parseFloat(cs.paddingLeft) || 0) - gap) / s;
+    var r = Math.max(0, (parseFloat(cs.paddingRight) || 0) - gap) / s;
+    root.setProperty('--safe-l', l.toFixed(1) + 'px');
+    root.setProperty('--safe-r', r.toFixed(1) + 'px');
   }
   addEventListener('resize', fit);
+  addEventListener('orientationchange', function () { setTimeout(fit, 250); });
+  if (window.visualViewport) visualViewport.addEventListener('resize', fit);
   fit();
+
+  /* ---------- like StandBy: keep the screen on ---------- */
+  // the Screen Wake Lock API, where the browser has it; it's dropped whenever the page is hidden,
+  // so it's asked for again when the page comes back, and on any tap (some browsers need one)
+  var wakeLock = null;
+  function keepAwake() {
+    if (!('wakeLock' in navigator) || document.hidden || wakeLock) return;
+    navigator.wakeLock.request('screen').then(function (lock) {
+      wakeLock = lock;
+      lock.addEventListener('release', function () { wakeLock = null; });
+    }).catch(function () { /* not allowed yet: the next tap tries again */ });
+  }
+  keepAwake();
+  document.addEventListener('visibilitychange', keepAwake);
+  addEventListener('pointerdown', keepAwake);
 
   /* ---------- the clock ---------- */
 
@@ -246,6 +278,23 @@
   }
   stage.addEventListener('dblclick', toggleFullscreen);
 
+  // on a phone in the browser (not opened from the Home Screen), the first tap goes full screen and
+  // holds landscape, where the browser allows it (Android); iPhone browsers don't, so there the
+  // Home Screen app is the way to lose the browser's bars
+  var standalone = (window.matchMedia && matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches) || navigator.standalone;
+  var coarse = window.matchMedia && matchMedia('(pointer: coarse)').matches;
+  if (coarse && !standalone) {
+    addEventListener('pointerdown', function first() {
+      removeEventListener('pointerdown', first);
+      var el = document.documentElement, req = el.requestFullscreen || el.webkitRequestFullscreen;
+      if (!req || document.fullscreenElement) return;
+      var p = req.call(el, { navigationUI: 'hide' });
+      if (p && p.then) p.then(function () {
+        if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function () {});
+      }).catch(function () {});
+    });
+  }
+
   /* ---------- comp overlay ---------- */
 
   var overlayModes = [null, 'half', 'diff'];
@@ -354,8 +403,10 @@
   addEventListener('resize', function () { glass.resize(scale()); measureCalm(); });
   setInterval(measureCalm, 60000);          // the readout changes width once a minute
 
+  var upright = window.matchMedia && matchMedia('(orientation: portrait) and (pointer: coarse)');
   function run() {
-    if (document.hidden || (reduce && reduce.matches)) glass.stop(); else glass.start();
+    // paused while hidden, held upright (the turn screen covers it), or with reduced motion
+    if (document.hidden || (reduce && reduce.matches) || (upright && upright.matches)) glass.stop(); else glass.start();
     if (window.SleepDay.awake) {
       if (document.hidden || (reduce && reduce.matches)) video.pause();
       else { var pl = video.play(); if (pl && pl.catch) pl.catch(function () {}); }
@@ -394,6 +445,7 @@
   };
   if (window.SleepDay.awake) wake(false);
   document.addEventListener('visibilitychange', run);
+  if (upright && upright.addEventListener) upright.addEventListener('change', run);
   if (reduce && reduce.addEventListener) reduce.addEventListener('change', run);
   run();
 })();
