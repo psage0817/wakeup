@@ -306,9 +306,11 @@
   // the sunrise footage (the wake comp's, cropped to its framing): only ever drawn by the glass
   var video = document.createElement('video');
   video.muted = true; video.defaultMuted = true; video.loop = true; video.playsInline = true;
-  video.setAttribute('playsinline', ''); video.setAttribute('muted', ''); video.preload = 'auto';
+  // nothing loads at night: the footage starts loading only when it's time to wake
+  video.setAttribute('playsinline', ''); video.setAttribute('muted', ''); video.preload = 'none';
   video.setAttribute('aria-hidden', 'true');
-  video.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none;';
+  // kept in the page (some browsers only decode videos that are) but out of sight and out of the way
+  video.style.cssText = 'position:absolute;left:-10px;top:-10px;width:1px;height:1px;opacity:0;pointer-events:none;';
   [['assets/sunrise.mp4', 'video/mp4'], ['assets/sunrise.webm', 'video/webm']].forEach(function (src) {
     var el = document.createElement('source'); el.src = src[0]; el.type = src[1]; video.appendChild(el);
   });
@@ -362,10 +364,23 @@
 
   // morning: the sunrise starts from the beginning of the footage as the transition begins
   function wake(transition) {
-    var still = reduce && reduce.matches;
-    try { video.currentTime = still ? 4 : 0; } catch (e) { /* not loaded yet */ }
-    if (!still) { var pl = video.play(); if (pl && pl.catch) pl.catch(function () {}); }
-    glass.wake(transition && !still ? 9000 : 0);
+    var still = reduce && reduce.matches, begun = false;
+    function begin() {
+      if (begun || !window.SleepDay.awake) return;
+      begun = true;
+      try { video.currentTime = still ? 4 : 0; } catch (e) { /* not seekable yet */ }
+      if (!still) { var pl = video.play(); if (pl && pl.catch) pl.catch(function () {}); }
+      glass.wake(transition && !still ? 9000 : 0);
+    }
+    // the sunrise starts once the footage has its first frame (so it never rises into black),
+    // or after two seconds whatever happens
+    if (video.readyState >= 2) begin();
+    else {
+      video.preload = 'auto';
+      video.addEventListener('loadeddata', begin, { once: true });
+      video.load();
+      setTimeout(begin, 2000);
+    }
     // a still screen still needs the footage's first frame once it arrives
     video.addEventListener('loadeddata', function () { glass.redraw(); }, { once: true });
     video.addEventListener('seeked', function () { glass.redraw(); }, { once: true });

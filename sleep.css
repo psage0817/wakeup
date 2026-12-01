@@ -32,8 +32,6 @@ html, body {
 }
 
 body {
-  display: grid;
-  place-items: center;
   font-family: var(--font);
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
@@ -46,14 +44,18 @@ body {
 ::selection { background: rgb(255 255 255 / 0.2); color: #fff; }
 
 .stage {
-  position: relative;
-  flex: none;
+  /* pinned to the middle of the window and scaled there, in one explicit transform: nothing in the
+     page's flow (a loading video, a font, the address bar) can move it, even for a frame */
+  position: fixed;
+  left: 50%;
+  top: 50%;
   width: calc(var(--frame-w) * 1px);
   height: calc(var(--frame-h) * 1px);
   overflow: hidden;
   background: #05080c;
-  transform: scale(var(--s));
+  transform: translate(-50%, -50%) scale(var(--s));
   transform-origin: 50% 50%;
+  will-change: transform;
   isolation: isolate;
 }
 
