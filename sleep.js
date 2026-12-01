@@ -288,7 +288,10 @@
   'use strict';
   var stage = document.getElementById('stage');
   // the moon version moves the readout, so it is marked before anything else, WebGL or not
-  if (window.SLEEP_ARC === 'moon' || location.hash === '#moon') stage.classList.add('is-moon');
+  // the night's arc is the moon (the comp's arc flipped, round side down); window.SLEEP_ARC = 'arc'
+  // brings back the comp's original arc, round side up, if it's ever wanted again
+  var ARC = window.SLEEP_ARC || 'moon';
+  if (ARC === 'moon') stage.classList.add('is-moon');
   if (!window.SleepGlass) return;
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -306,9 +309,8 @@
   var glass = window.SleepGlass.create({
     width: 874, height: 402,
     video: video,
-    // the moon version (the arc flipped, round side down): preview-moon.html, or #moon on the page
-    arc: (window.SLEEP_ARC || (location.hash === '#moon' ? 'moon' : 'arc')),
-    // the arc's look: 'rainbow' or 'moon' (window.SLEEP_RIM, or ?rim=rainbow); by default the flipped arc is a moon
+    arc: ARC,
+    // the night arc's look: 'moon', or 'rainbow' (window.SLEEP_RIM, or ?rim=rainbow) for the lens rainbow
     rim: window.SLEEP_RIM || new URLSearchParams(location.search).get('rim') || undefined,
     onFail: function () { stage.classList.remove('has-glass'); }
   });

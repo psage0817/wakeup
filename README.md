@@ -4,10 +4,9 @@ A standby screen for a phone charging on its side at night: rain on the window, 
 a sunrise when it's time to wake up. A working prototype in plain HTML, CSS and JavaScript with
 WebGL and the Web Audio API — no framework, no build step.
 
-- **`index.html`** — the arc version: the comp's rainbow lens arc over the rain
-- **`moon.html`** — the moon version: the arc flipped, round side down, drawn as a moon
-
-Both are laid out for a landscape iPhone 16 Pro (874 × 402) and scale to fit any screen.
+At night a moon sits over the rain (the comp's arc, flipped round side down); in the morning the
+comp's rainbow lens arc rises in its place. Laid out for a landscape iPhone 16 Pro (874 × 402), it
+scales to fit any screen.
 
 ## Run it
 
@@ -17,7 +16,7 @@ The pages load their media with `fetch` and WebGL, so they need to be served, no
 python3 -m http.server 8000
 ```
 
-Then open http://localhost:8000 (arc) or http://localhost:8000/moon.html (moon).
+Then open http://localhost:8000.
 
 ## What it does
 
@@ -25,14 +24,14 @@ Then open http://localhost:8000 (arc) or http://localhost:8000/moon.html (moon).
 - Rain on the glass, drawn live with WebGL: drops that act as tiny lenses, rivulets with water
   running down them, and running drops with their own personalities (sprinters, steppers, crawlers,
   wanderers, hangers). Behind it, an out-of-focus city view modelled on the Figma prototype's rain footage.
-- The arc: Figma's Lens distortion effect (Lateral mode) ported from its WGSL, or in the moon
-  version a slightly glassy, rim-lit moon.
+- The moon: the comp's arc flipped round side down, slightly glassy and lit along its rim.
 - "You slept for" and the time slept, the time left until the alarm, Bedtime and Wakeup cards,
   the current time, and a rain sound toggle (the light spring rain recording, looped seamlessly).
 
 **Waking up** — at the alarm time, or with the Wakeup card ("Wake up now"):
 - A sunrise over about nine seconds: the glass dries, the night gives way to the sunrise footage,
-  the moon fades out, and the wake comp's rainbow arc rises into place.
+  the moon fades out, and the wake comp's rainbow arc (Figma's Lens distortion effect, Lateral
+  mode, ported from its WGSL) rises into place.
 - At the alarm time an alarm chime plays (it grows over half a minute, and stops on a tap or after
   five minutes); waking early plays a calm, ambient chord instead.
 - **Snooze** goes back to the night, and the alarm rings again five minutes later, as often as needed.
@@ -50,7 +49,7 @@ minute to hear the alarm.
 | `?bed=23:30&wake=07:00` | bedtime and alarm (default 00:10 and 08:30) |
 | `?demo` or `?demo=480` | run the night fast |
 | `?wake=5` | start the sunrise 5 seconds after opening |
-| `?rim=rainbow` | the moon version with the rainbow arc instead |
+| `?rim=rainbow` | the rainbow lens in place of the moon at night |
 | `?overlay` / `?overlay=diff` | the Figma comp over the page, to check alignment |
 
 Keys: **W** wake up early, **A** wake as the alarm, **S** snooze, **M** rain sound on/off,
@@ -60,7 +59,7 @@ Keys: **W** wake up early, **A** wake as the alarm, **S** snooze, **M** rain sou
 
 | | |
 |---|---|
-| `glass.js` | the WebGL window: night view, rain, drops, the arc lens and the moon, the sunrise |
+| `glass.js` | the WebGL window: night view, rain, drops, the moon, the sunrise and its rainbow lens |
 | `sound.js` | the rain loop, the alarm and the calm wake sound (Web Audio) |
 | `sleep.js` | the clock, sleep and wake states, snooze, controls |
 | `sleep.css` | layout and type, in the Figma frame's coordinates |
